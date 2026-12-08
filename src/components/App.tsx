@@ -17,6 +17,8 @@ type SetupScreen = 'default' | 'custom' | 'report' | 'preset';
 
 interface AppState {
     setupScreen: SetupScreen;
+    webcamStream: MediaStream | null;
+    motionHistory: number[];
 }
 
 
@@ -24,9 +26,13 @@ class App extends React.Component<{}, AppState> {
     fsm = new PunishmentStateMachine();
     settings = getSettings();
     diffy: any;
+    private recentMotion: Array<{ time: number; magnitude: number }> = [];
+    private lastGraphUpdate = 0;
 
     state: AppState = {
         setupScreen: 'default',
+        webcamStream: null,
+        motionHistory: [],
     };
 
     componentDidMount() {
@@ -58,9 +64,23 @@ class App extends React.Component<{}, AppState> {
             case 'waiting':
                 switch (this.state.setupScreen) {
                     case 'custom':
-                        return <PunishmentSetup fsm={fsm} onBack={this.returnToWelcomeScreen} />;
+                        return (
+                            <PunishmentSetup
+                                fsm={fsm}
+                                onBack={this.returnToWelcomeScreen}
+                                webcamStream={this.state.webcamStream}
+                                motionHistory={this.state.motionHistory}
+                            />
+                        );
                     case 'preset':
-                        return <PunishmentLoader fsm={fsm} onBack={this.returnToWelcomeScreen} />;
+                        return (
+                            <PunishmentLoader
+                                fsm={fsm}
+                                onBack={this.returnToWelcomeScreen}
+                                webcamStream={this.state.webcamStream}
+                                motionHistory={this.state.motionHistory}
+                            />
+                        );
                     case 'report':
                         return <ReportViewer onBack={this.returnToWelcomeScreen} />;
                     default:
@@ -70,8 +90,7 @@ class App extends React.Component<{}, AppState> {
                                 onCustom={this.setUpCustom}
                                 onPreset={this.loadPreset}
                                 onReport={this.viewReport}
-                            />
-                        );
+                            />);
                 }
 
             case 'preparation':
@@ -103,11 +122,45 @@ class App extends React.Component<{}, AppState> {
     }
 
     handleMotionUpdate = (matrix: number[][]) => {
+        // Diffy attaches its stream asynchronously. Share it with the preview once.
+        if (this.diffy && this.diffy.videoEl && this.diffy.videoEl.srcObject &&
+            this.state.webcamStream !== this.diffy.videoEl.srcObject) {
+            this.setState({ webcamStream: this.diffy.videoEl.srcObject as MediaStream });
+        }
+
         // matrix elements seem to be 0–255 with 255 meaning "no movement", 0 meaning "chaos"
         // we turn it into a a single number 0.0–1.0 by taking busiest cell
         const minValue = Math.min(...matrix.map(row => Math.min(...row)));
         const magnitude = (MOTION_MAX - minValue) / MOTION_MAX;
         this.fsm.handleMotionUpdate(magnitude);
+
+        // A rolling one-second sum for visual calibration only.
+        // The state machine keeps its original, separate per-tick calculation.
+        const now = Date.now();
+        this.recentMotion.push({ time: now, magnitude });
+        while (this.recentMotion.length && this.recentMotion[0].time < now - 1000) {
+            this.recentMotion.shift();
+        }
+        if (
+            now - this.lastGraphUpdate >= 120 &&
+            (
+                (
+                    this.fsm.state === 'waiting' &&
+                    (
+                        this.state.setupScreen === 'custom' ||
+                        this.state.setupScreen === 'preset'
+                    )
+                ) ||
+                this.fsm.state === 'punishment' ||
+                this.fsm.state === 'cooldown'
+            )
+        ) {
+            this.lastGraphUpdate = now;
+            const level = this.recentMotion.reduce((sum, frame) => sum + frame.magnitude, 0);
+            this.setState(previous => ({
+                motionHistory: previous.motionHistory.concat(level).slice(-80),
+            }));
+        }
     }
 }
 

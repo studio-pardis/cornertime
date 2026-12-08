@@ -1,17 +1,24 @@
-import { Preset, Event, EventType, State, defaultPreset, Report } from './models';
+import {
+    Preset,
+    Event,
+    EventType,
+    State,
+    defaultPreset,
+    Report,
+    PreparationDetails,
+} from './models';
 import { randomInteger } from './random';
 import getSpeech from './speech';
 import getSettings from './settings';
-
 
 export type Listener = () => void;
 
 const PREPARATION_SECONDS = 10;
 const COOLDOWN_SECONDS = 5;
 
-
 export default class PunishmentStateMachine {
     preset: Preset = defaultPreset;
+    preparationDetails: PreparationDetails | null = null;
     initialDuration: number = 0;
     totalDuration: number = 0;
     startedAt: string = ''; // ISO-8601 timestamp
@@ -51,12 +58,22 @@ export default class PunishmentStateMachine {
      * @param state For testing. Production use should always reset to 'waiting'.
      */
     reset(state: State = 'waiting') {
-        this.initialDuration = randomInteger(
-            this.preset.durationRange.minimum,
-            this.preset.durationRange.maximum,
-        );
+        const range = this.preset.durationRange;
+
+        if (this.preset.durationMode === 'fixed') {
+            this.initialDuration = range.minimum;
+        } else if (this.preset.durationMode === 'random') {
+            const minimumMinutes = Math.ceil(range.minimum / 60);
+            const maximumMinutes = Math.floor(range.maximum / 60);
+
+            this.initialDuration = randomInteger(minimumMinutes, maximumMinutes + 1) * 60;
+        } else {
+            // Legacy V1.0: random duration in seconds.
+            this.initialDuration = randomInteger(range.minimum, range.maximum);
+        }
         this.totalDuration = this.initialDuration;
         this.startedAt = '';
+        this.preparationDetails = null;
         this.events = [];
         this.state = state;
         this.context = {}; // TODO
@@ -68,11 +85,18 @@ export default class PunishmentStateMachine {
         this.currentTickMotionCount = 0;
     }
 
-    loadPreset(preset: Preset) {
+    loadPreset(preset: Preset, preparationDetails: PreparationDetails | null = null) {
         this.preset = preset;
         this.reset();
-    }
 
+        this.preparationDetails = preparationDetails;
+
+        if (preparationDetails !== null) {
+            this.settings.threshold = preparationDetails.motionThreshold.effective;
+        } else if (typeof preset.motionThreshold === 'number') {
+            this.settings.threshold = preset.motionThreshold;
+        }
+    }
     // BEGIN STATE TRANSITION METHODS
 
     getReady() {
@@ -82,7 +106,7 @@ export default class PunishmentStateMachine {
 
     start() {
         this.transition(['preparation'], 'punishment', 'start');
-        this.startedAt = (new Date()).toISOString();
+        this.startedAt = new Date().toISOString();
     }
 
     scold() {
@@ -133,7 +157,7 @@ export default class PunishmentStateMachine {
     }
 
     updateListeners() {
-        this.listeners.forEach(listener => listener());
+        this.listeners.forEach((listener) => listener());
     }
 
     addListener(listener: Listener) {
@@ -220,7 +244,6 @@ export default class PunishmentStateMachine {
                 }
                 break;
 
-
             case 'cooldown':
                 if (this.currentTime >= this.totalDuration) {
                     this.end();
@@ -234,7 +257,10 @@ export default class PunishmentStateMachine {
                     this.end();
                 } else if (this.currentTickMotionSum > this.settings.threshold) {
                     this.movementDetected();
-                } else if (this.currentTime % 60 === 0 && Math.random() < this.preset.encouragementProbability) {
+                } else if (
+                    this.currentTime % 60 === 0 &&
+                    Math.random() < this.preset.encouragementProbability
+                ) {
                     // On full minutes there is a chance of receiving encouragement.
                     this.encourage();
                 }
@@ -257,7 +283,12 @@ export default class PunishmentStateMachine {
         }
 
         return {
-            name: this.settings.name,
+            reportVersion: 2,
+            ...(this.preparationDetails !== null ? { preparation: this.preparationDetails } : {}),
+            name:
+                this.preparationDetails?.recipient.effective ??
+                (this.preset.name?.trim() || this.settings.name),
+            ...(this.preset.reason?.trim() ? { reason: this.preset.reason.trim() } : {}),
             presetTitle: this.preset.title,
             initialDuration: this.initialDuration,
             totalDuration: this.totalDuration,

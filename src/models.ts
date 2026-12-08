@@ -1,5 +1,10 @@
 export interface Preset {
+    name?: string;
+    senderName?: string;
+    reason?: string;
     title: string;
+    motionThreshold?: number;
+    durationMode?: 'fixed' | 'random';
     durationRange: {
         minimum: number; // inclusive (all times are seconds)
         maximum: number; // exclusive
@@ -23,7 +28,6 @@ export interface Preset {
     phrases: Phrases;
 }
 
-
 export const defaultPreset: Preset = {
     title: 'Default Punishment',
     durationRange: {
@@ -40,27 +44,14 @@ export const defaultPreset: Preset = {
 
     encouragementProbability: 0.1,
     phrases: {
-        getReady: [
-            `You have been naughty. Get in the corner, facing the wall.`,
-        ],
-        start: [
-            `You better not move. I'm starting your punishment now.`,
-        ],
-        encourage: [
-            `You're doing fine. Keep it up and this will be over in no time.`,
-        ],
-        scold: [
-            `Do I see you moving?`,
-        ],
-        penalize: [
-            `I warned you not to move. I'm adding some more minutes in the clock.`,
-        ],
-        end: [
-            `You can come out of the corner now.`
-        ],
-    }
+        getReady: [`You have been naughty. Get in the corner, facing the wall.`],
+        start: [`You better not move. I'm starting your punishment now.`],
+        encourage: [`You're doing fine. Keep it up and this will be over in no time.`],
+        scold: [`Do I see you moving?`],
+        penalize: [`I warned you not to move. I'm adding some more minutes in the clock.`],
+        end: [`You can come out of the corner now.`],
+    },
 };
-
 
 export interface Phrases {
     getReady: string[];
@@ -71,11 +62,9 @@ export interface Phrases {
     end: string[];
 }
 
-
 export type State = 'waiting' | 'preparation' | 'punishment' | 'cooldown' | 'finished';
 export const allStates: State[] = ['waiting', 'preparation', 'punishment', 'cooldown', 'finished'];
-export type EventType = 'getReady' | 'start' |  'scold' | 'encourage' | 'penalize' | 'end';
-
+export type EventType = 'getReady' | 'start' | 'scold' | 'encourage' | 'penalize' | 'end';
 
 export interface Event {
     eventType: EventType;
@@ -83,9 +72,24 @@ export interface Event {
     adjustment: number;
 }
 
+export interface PreparationDetails {
+    recipient: {
+        original: string | null;
+        effective: string;
+    };
+
+    motionThreshold: {
+        original: number | null;
+        effective: number;
+        calibrationNotes?: string;
+    };
+}
 
 export interface Report {
+    reportVersion?: number;
+    preparation?: PreparationDetails;
     name: string;
+    reason?: string;
     presetTitle: string;
     initialDuration: number;
     totalDuration: number;

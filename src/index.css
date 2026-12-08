@@ -1,9 +1,150 @@
+/* Corner Time — native dark theme */
+:root {
+    color-scheme: dark;
+    --ct-background: #141922;
+    --ct-surface: #202735;
+    --ct-surface-raised: #283244;
+    --ct-border: #39475d;
+    --ct-text: #e8edf5;
+    --ct-muted: #aab6c7;
+    --ct-accent: #6ba9ff;
+}
+
+html, body, #root {
+    min-height: 100%;
+    background: var(--ct-background);
+}
+
 body {
     margin: 0;
     padding: 0;
-    font-family: sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ct-text);
 }
 
 .App {
     margin-top: 15px;
+    color: var(--ct-text);
+}
+
+h1, h2, h3, h4, h5, h6, p, label {
+    color: inherit;
+}
+
+.text-muted {
+    color: var(--ct-muted) !important;
+}
+
+/* Rounded action cards on the welcome screen */
+.btn-outline-primary {
+    color: var(--ct-accent);
+    border-color: var(--ct-border);
+    background: var(--ct-surface);
+    border-radius: 18px;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    color: #ffffff;
+    background: var(--ct-surface-raised);
+    border-color: var(--ct-accent);
+}
+
+.btn-outline-primary:active {
+    transform: translateY(1px);
+}
+
+.btn-outline-secondary,
+.btn-outline-secondary:disabled {
+    color: var(--ct-muted);
+    background: #1b212c;
+    border-color: #303a49;
+    border-radius: 18px;
+    opacity: .7;
+}
+
+/* Preview and other Bootstrap cards */
+.card {
+    color: var(--ct-text);
+    background: var(--ct-surface);
+    border: 1px solid var(--ct-border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.card-header {
+    color: var(--ct-text);
+    background: var(--ct-surface-raised);
+    border-bottom: 1px solid var(--ct-border);
+}
+
+.card-body {
+    color: var(--ct-text);
+}
+
+/* Keep forms readable in the dark theme */
+.form-control,
+.custom-select,
+textarea,
+input[type="text"],
+input[type="number"] {
+    color: var(--ct-text);
+    background-color: var(--ct-surface);
+    border-color: var(--ct-border);
+}
+
+.form-control:focus,
+.custom-select:focus {
+    color: var(--ct-text);
+    background-color: var(--ct-surface-raised);
+    border-color: var(--ct-accent);
+}
+/* Read-only fields in the dark theme */
+.form-control[readonly],
+.form-control[readonly]:focus {
+    color: var(--ct-text);
+    background-color: var(--ct-background);
+    border-color: var(--ct-border);
+    opacity: 1;
+}
+
+.form-control::placeholder,
+textarea::placeholder {
+    color: var(--ct-muted);
+}
+
+a {
+    color: var(--ct-accent);
+}
+
+a:hover {
+    color: #a8cbff;
+}
+/* Encoded custom punishment and report data */
+pre {
+    color: #dce6f3;
+    background-color: #202938;
+    border: 1px solid #39485e;
+    border-radius: 12px;
+    padding: 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+/* End-of-session message */
+.jumbotron {
+    color: var(--ct-text);
+    background-color: var(--ct-surface);
+    border: 1px solid var(--ct-border);
+    border-radius: 18px;
+}
+/* Tables in the dark theme */
+.table {
+    color: var(--ct-text);
+}
+/* Sticky navigation header for custom punishment setup */
+.punishment-setup-header {
+    background-color: var(--ct-background);
+    border-bottom: 1px solid var(--ct-border);
 }

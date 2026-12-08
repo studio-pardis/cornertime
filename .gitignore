@@ -10,6 +10,7 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
@@ -23,3 +24,8 @@ yarn-debug.log*
 yarn-error.log*
 
 reports.txt
+
+# Local backup files
+*.bak
+*.bak[0-9]*
+*.bak.tsx

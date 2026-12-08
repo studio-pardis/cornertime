@@ -56,6 +56,28 @@ export const SecondsField = (props: NumericFieldProps) => (
     </div>
 );
 
+export const MinutesField = (props: NumericFieldProps) => (
+    <div className="form-group row">
+        <label className="col-sm-3 col-form-label">{props.label}</label>
+        <div className="col-sm-9">
+            <input
+                className="form-control"
+                name={props.name}
+                type="number"
+                min={1}
+                max={1440}
+                step={1}
+                value={props.value}
+                onChange={props.onChange}
+            />
+            {props.helpText ? (
+                <small className="form-text text-muted">
+                    {props.helpText}
+                </small>
+            ) : null}
+        </div>
+    </div>
+);
 
 export const ProbabilityField = (props: NumericFieldProps) => (
     <div className="form-group row">
@@ -84,11 +106,11 @@ export interface MultiLineFieldProps extends FieldProps {
 
 
 export const MultiLineField = (props: MultiLineFieldProps) => (
-    <div className="form-group row">
-        <label className="col-sm-3 col-form-label">{props.label}</label>
-        <div className="col-sm-9">
+    <div className="form-group">
+        <label className="col-form-label">{props.label}</label>
+        <div>
             <textarea
-                rows={6}
+                rows={3}
                 className="form-control"
                 name={props.name}
                 value={props.value}
