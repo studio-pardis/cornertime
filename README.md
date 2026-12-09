@@ -1,88 +1,190 @@
-# Corner Time
 
-This is an application that tells you, using voice instructions, go to a corner and stay there without moving until a certain time has passed.
+# Corner Time V2.0
 
-Use it on yourself as a conditioning method (caught yourself picking your nose? get in the corner!) or just for, err, fun. Use it on someone else as part of a long-distance D/s relationship.
+Corner Time is a browser-based application designed for voluntary corner time sessions, combining voice instructions, configurable session parameters, webcam-based motion detection and session reports.
 
-Work in progress (pre-alpha). Inspired by the [Virtual Corner Time](https://cornertime.herokuapp.com) application. I am in no way affiliated with the original application. This is a clean-room implementation with improvements over the original:
+Originally developed by Santtu Pajukanta, Corner Time was inspired by the now-defunct **Virtual Corner Time** application, formerly hosted on Heroku.
 
-* Ultimately enabling one to **set all session parameters via a preset**, especially the session duration. This would enable one to set up a session for someone else without notifying them about the duration beforehand. Only local settings such as movement threshold (very dependant on the webcam and distance) are left for the person doing the session to configure.
-* **Setting the session duration in terms of minimum time and maximum time**. The +/- 50% setting of the original application causes a very wide duration range, for example from 30 minutes to 90 minutes assuming a nominal time of 60 minutes.
-* **Having a numeric input for session duration range** instead of a slider.
+Corner Time V2.0 is a modernized version of Santtu Pajukanta's application, developed and maintained by **Studio PARDIS**.
 
-Frontend done in TypeScript & React. No backend. Uses [Diffy](https://github.com/maniart/diffyjs) for motion detection.
+The project aims to preserve the spirit of its predecessors while improving usability, reliability and compatibility with modern web browsers.
+
+Corner Time runs entirely in the browser and does not require a dedicated backend.
+
+## Project history
+
+The original Corner Time project was created by Santtu Pajukanta as an independent reimplementation of Virtual Corner Time, an application formerly hosted on Heroku that is no longer available.
+
+Corner Time V2.0 continues the development of Santtu Pajukanta's open-source project under the name Studio PARDIS.
+
+Rather than rebuilding the application from scratch, this modernization builds upon the existing codebase, preserving its core principles while updating its technical foundations, user interface and functionality.
+
+The original project's authorship, MIT license and Git commit history have been preserved.
+
+## Features
+
+- Voice-guided corner time sessions.
+- Fixed or randomized session duration.
+- Customizable session parameters and voice messages.
+- Webcam-based motion detection.
+- Live webcam preview and visual motion indicator.
+- Adjustable motion tolerance.
+- Import and export of custom punishment presets.
+- Session reports with duration, events and movement violations.
+- Import and viewing of previously generated session reports.
+- Browser-based operation without requiring a dedicated backend.
+
+## What's new in V2.0
+
+Corner Time V2.0 introduces significant improvements over the original application:
+
+### User interface
+
+- Redesigned user interface with a modern and consistent visual style.
+- Improved navigation and screen organization.
+- Dedicated interfaces for creating custom punishments, loading existing presets and viewing session reports.
+- Integrated webcam preview and real-time motion visualization.
+
+### Session management
+
+- Improved configuration of fixed and randomized session durations.
+- Extended session parameters, including sender, recipient and reason.
+- Improved custom punishment import and validation.
+- Clearer presentation of session parameters during preparation.
+
+### Session reports
+
+- Extended and versioned report format.
+- Improved report presentation and readability.
+- Enhanced report import validation and error handling.
+
+### Technical modernization
+
+- Migration from Create React App to Vite.
+- Updated TypeScript and development dependencies.
+- Migration of automated tests to Vitest.
+- Improved build process and reproducible dependency installation.
+- Codebase cleanup and improved maintainability.
+
+## Project status
+
+Corner Time V2.0 is currently under active development and has not yet been officially released.
+
+The current development phase focuses on:
+
+- Completing the modernization of the original application.
+- Improving usability and reliability.
+- Testing webcam-based motion detection under different conditions.
+- Validating session management and report generation.
+- Preparing the first public beta release.
+
+A dedicated feedback form is also planned to allow beta testers to report bugs, share their experiences and suggest improvements.
+
+The priority is to deliver a stable and reliable application rather than rush its release.
 
 ## Try it out!
 
-See it live at [cornertime.github.io](https://cornertime.github.io) with a modern desktop browser (tested: Chrome 63 on Mac OS X).
+Corner Time V2.0 will be available directly from your web browser, without requiring any software installation or user account.
 
-## Getting started
+The application will be hosted on GitHub Pages.
 
-Node 11+ required.
+The public beta is not yet available. A link to the application will be provided here once the first beta version is released.
 
-    npm install
-    npm start
-    npm test
+A compatible webcam and a modern web browser with webcam access and speech synthesis support are required for the full session experience.
 
-## TODO
+## Feedback & contributions
 
-* [ ] Ask for the user's name and reason for punishment when starting and include them in the report
-* [ ] Calibration view
-    * [ ] See the picture from the webcam to help aiming
-    * [ ] Provide a visual indicator for current level of motion
-    * [ ] Adjust the movement threshold
-* [ ] Core functionality improvements
-    * [ ] Add a configurable audible tick to tell the user the application is still working
-    * [ ] Prevent computer from going to sleep while in session
-* [ ] Custom punishment management
-    * [ ] Edit the current preset via a UI
-    * [X] Export the current preset
-    * [X] Import a preset – *currently by pasting in the same field as the JSON. Rethink when we have the preset editor UI*
-    * [ ] Select a preset from a list of default presets
-* [ ] Encouragement functionality
-    * [X] Randomly receive encouragement during session
-    * [ ] Make encouragement occur more towards the end of a session
-* [ ] Improvements under the hood
-    * [ ] Throttle webcam capture rate to 10–30 fps or even lower to conserve battery and cause less heat
-    * [ ] Consider rewriting the FSM with Redux or similar state management
-    * [ ] Separate speech, time & other side effects from the FSM
-    * [ ] Make sure there is no memory leaks
+Community feedback is an important part of the development of Corner Time V2.0.
+
+Users are encouraged to share their experiences, report bugs and suggest improvements.
+
+A dedicated feedback form will be made available alongside the first public beta release, allowing users to provide feedback without requiring a GitHub account.
+
+Developers are also welcome to explore the source code, submit issues and propose improvements through pull requests.
+
+All contributions, whether technical or non-technical, are appreciated.
+
+## Development
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+The project is developed using TypeScript, React and Vite.
+
+### Install dependencies
+
+```bash
+npm ci
+```
+
+### Start the development server
+
+```bash
+npm start
+```
+
+### Run automated tests
+
+```bash
+npm test
+```
+
+### Run TypeScript type checking
+
+```bash
+npx tsc --noEmit
+```
+
+### Build for production
+
+```bash
+npm run build
+```
+
+### Preview the production build
+
+```bash
+npx vite preview
+```
+
+The production build is generated in the `dist` directory.
 
 ## Import/export format
 
-While sharing presets and reports via links would be preferred, I have no intention to implement any kind of a backend, so they need to be self-contained.
+Corner Time uses a self-contained text format for sharing custom punishment presets and session reports without requiring a dedicated backend.
 
-Someone receiving a preset should not know the parameters contained within, so plain JSON is not acceptable. Fixed-width lines are easier to copy & paste.
+The format consists of Base64-encoded JSON documents enclosed within specific headers and footers. This makes them easy to identify, copy, paste and share.
 
-To this end, we use base64 encoded JSON documents with a header and footer to identify the documents and make them easier to copy & paste.
+### Custom punishment presets
 
-Examples follow.
+Custom punishment presets contain the configuration parameters required to prepare a session.
 
-### Presets
+### Session reports
 
-    -----BEGIN CORNERTIME CUSTOM PUNISHMENT------
-    eyJ0aXRsZSI6IkRlZmF1bHQiLCJkdXJhdGlvblJhbmdlIjp7Im1pbmltdW0iOjYwMCwibWF4aW11
-    bSI6OTAwfSwicGVuYWx0eVJhbmdlIjp7Im1pbmltdW0iOjYwLCJtYXhpbXVtIjoxODB9LCJwZW5h
-    bHR5UHJvYmFiaWxpdGllcyI6WzAsMV0sImVuY291cmFnZW1lbnRQcm9iYWJpbGl0eSI6MC4wNSwi
-    cGhyYXNlcyI6eyJnZXRSZWFkeSI6WyJZb3UgaGF2ZSBiZWVuIG5hdWdodHkuIEdldCBpbiB0aGUg
-    Y29ybmVyLiJdLCJzdGFydCI6WyJZb3UgYmV0dGVyIG5vdCBtb3ZlLiBJJ20gc3RhcnRpbmcgeW91
-    ciBwdW5pc2htZW50IG5vdy4iXSwiZW5jb3VyYWdlIjpbIkp1c3QgYSBmZXcgbW9yZSBtaW51dGVz
-    LiJdLCJzY29sZCI6WyJEbyBJIHNlZSB5b3UgbW92aW5nPyJdLCJwZW5hbGl6ZSI6WyJJIHdhcm5l
-    ZCB5b3Ugbm90IHRvIG1vdmUuIEknbSBhZGRpbmcgc29tZSBtb3JlIG1pbnV0ZXPCoHRvIHRoZSBj
-    bG9jay4iXSwiZW5kIjpbIllvdSBjYW4gY29tZSBvdXQgb2YgdGhlIGNvcm5lciBub3cuIl19fQo=
-    ------END CORNERTIME CUSTOM PUNISHMENT------
+Session reports contain information about completed sessions, including their duration, events and recorded movement violations.
 
-### Reports
+### Security and limitations
 
-No attempt is made to make forging reports harder. It is trivially easy to cheat by covering the webcam anyway.
+Base64 is an encoding format, not an encryption mechanism. Encoded documents can be decoded and their contents inspected or modified.
 
-    -----BEGIN CORNERTIME PUNISHMENT REPORT-----
-    eyJuYW1lIjoiQW5vbnltb3VzIiwicHJlc2V0VGl0bGUiOiJEZWZhdWx0IiwiaW5pdGlhbER1cmF0
-    aW9uIjo5LCJ0b3RhbER1cmF0aW9uIjoxOSwic3RhcnRlZEF0IjoiMjAxOC0wMS0xNFQyMzowOTo1
-    NC4zMjRaIiwiZXZlbnRzIjpbeyJhZGp1c3RtZW50IjowLCJldmVudFR5cGUiOiJnZXRSZWFkeSIs
-    InRpbWUiOi0xMH0seyJhZGp1c3RtZW50IjowLCJldmVudFR5cGUiOiJzdGFydCIsInRpbWUiOjB9
-    LHsiYWRqdXN0bWVudCI6MCwiZXZlbnRUeXBlIjoic2NvbGQiLCJ0aW1lIjoxfSx7ImFkanVzdG1l
-    bnQiOjUsImV2ZW50VHlwZSI6InBlbmFsaXplIiwidGltZSI6N30seyJhZGp1c3RtZW50Ijo1LCJl
-    dmVudFR5cGUiOiJwZW5hbGl6ZSIsInRpbWUiOjEzfSx7ImFkanVzdG1lbnQiOjAsImV2ZW50VHlw
-    ZSI6ImVuZCIsInRpbWUiOjE5fV0sInZpb2xhdGlvbnMiOjN9Cg==
-    -----END CORNERTIME PUNISHMENT REPORT-----
+Session reports are not digitally signed and should not be considered tamper-proof evidence.
+
+Corner Time is designed for voluntary use and is not intended to serve as a secure monitoring or verification system.
+
+## Open source & license
+
+Corner Time V2.0 is an open-source project released under the MIT License, continuing the licensing approach of the original Corner Time project.
+
+Everyone is welcome to use, study, modify and redistribute the source code, subject to the terms of the license.
+
+Studio PARDIS is committed to preserving the open-source nature of the project and respecting the work of its original authors and contributors.
+
+Copyright:
+
+- Corner Time (c) 2018–2024 The Corner Time Authors
+- Corner Time V2.0 contributions (c) 2026 Studio PARDIS
+
+See the [LICENSE](LICENSE) file for the full license text.
