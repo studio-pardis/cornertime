@@ -6,6 +6,7 @@ import {
     defaultPreset,
     Report,
     PreparationDetails,
+    SessionOutcome,
 } from './models';
 import { randomInteger } from './random';
 import getSpeech from './speech';
@@ -15,6 +16,7 @@ export type Listener = () => void;
 
 const PREPARATION_SECONDS = 10;
 const COOLDOWN_SECONDS = 5;
+const INTERRUPTION_GRACE_SECONDS = 10;
 
 export default class PunishmentStateMachine {
     preset: Preset = defaultPreset;
@@ -34,6 +36,8 @@ export default class PunishmentStateMachine {
     timer = 0;
     currentTickMotionSum = 0;
     currentTickMotionCount = 0;
+    outcome: SessionOutcome | null = null;
+    abortReason: string | undefined = undefined;
 
     public get currentTickMotionAverage() {
         if (this.currentTickMotionCount === 0) {
@@ -83,6 +87,8 @@ export default class PunishmentStateMachine {
         this.currentTime = -PREPARATION_SECONDS;
         this.currentTickMotionSum = 0;
         this.currentTickMotionCount = 0;
+        this.outcome = null;
+        this.abortReason = undefined;
     }
 
     loadPreset(preset: Preset, preparationDetails: PreparationDetails | null = null) {
@@ -124,8 +130,32 @@ export default class PunishmentStateMachine {
     }
 
     end() {
-        this.transition(['punishment', 'cooldown'], 'finished', 'end');
+        if (this.state !== 'punishment' && this.state !== 'cooldown') {
+            throw new TypeError(`cannot go to finished from ${this.state}`);
+        }
+
+        this.outcome = 'completed';
         this.stopClock();
+        this.transition(['punishment', 'cooldown'], 'finished', 'end');
+    }
+
+    abort(reason?: string) {
+        if (this.state !== 'punishment' && this.state !== 'cooldown') {
+            return;
+        }
+
+        this.stopClock();
+        this.speech.cancel();
+
+        this.neutralizeRecentViolations();
+
+        this.outcome = 'aborted';
+        this.abortReason = reason?.trim() || undefined;
+
+        this.currentTickMotionSum = 0;
+        this.currentTickMotionCount = 0;
+
+        this.transition(['punishment', 'cooldown'], 'finished', 'abort');
     }
 
     // END STATE TRANSITION METHODS
@@ -148,9 +178,11 @@ export default class PunishmentStateMachine {
             time: this.currentTime,
         });
 
-        const phrases = this.preset.phrases[eventType];
-        if (phrases.length > 0) {
-            this.speech.speakRandomPhrase(phrases, this.context);
+        if (eventType !== 'abort') {
+            const phrases = this.preset.phrases[eventType];
+            if (phrases.length > 0) {
+                this.speech.speakRandomPhrase(phrases, this.context);
+            }
         }
 
         this.updateListeners();
@@ -282,8 +314,12 @@ export default class PunishmentStateMachine {
             throw new TypeError(`report is not available in ${this.state}`);
         }
 
+        if (this.outcome === null) {
+            throw new TypeError('session outcome is missing');
+        }
+
         return {
-            reportVersion: 2,
+            reportVersion: 3,
             ...(this.preparationDetails !== null ? { preparation: this.preparationDetails } : {}),
             name:
                 this.preparationDetails?.recipient.effective ??
@@ -295,6 +331,25 @@ export default class PunishmentStateMachine {
             startedAt: this.startedAt,
             events: this.events,
             violations: this.violations,
+            outcome: this.outcome,
+            elapsedDuration: Math.max(0, this.currentTime),
+            ...(this.abortReason !== undefined ? { abortReason: this.abortReason } : {}),
         };
+    }
+
+    private neutralizeRecentViolations() {
+        const cutoff = this.currentTime - INTERRUPTION_GRACE_SECONDS;
+
+        this.events = this.events.filter((event) => {
+            const isViolation = event.eventType === 'scold' || event.eventType === 'penalize';
+
+            if (isViolation && event.time > cutoff) {
+                this.violations--;
+                this.totalDuration -= event.adjustment;
+                return false;
+            }
+
+            return true;
+        });
     }
 }

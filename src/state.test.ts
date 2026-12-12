@@ -1,6 +1,7 @@
 import assert from 'assert';
 import PunishmentStateMachine from './state';
 import { State, allStates } from './models';
+import { vi } from 'vitest';
 
 
 describe('PunishmentStateMachine', () => {
@@ -126,6 +127,210 @@ describe('PunishmentStateMachine', () => {
                 const sm = new PunishmentStateMachine(state);
                 assert.throws(() => { sm.end(); });
             });
+        });
+    });
+
+        describe('abort', () => {
+        function createRunningSession() {
+            const sm = new PunishmentStateMachine();
+            sm.getReady();
+
+            while (sm.state === 'preparation') {
+                sm.tick();
+            }
+
+            return sm;
+        }
+
+        it('(punishment) aborts the session', () => {
+            const sm = createRunningSession();
+            sm.currentTime = 95;
+
+            sm.abort();
+
+            assert.equal(sm.state, 'finished');
+            assert.equal(sm.outcome, 'aborted');
+            assert.equal(sm.currentTime, 95);
+
+            const report = sm.report();
+
+            assert.equal(report.reportVersion, 3);
+            assert.equal(report.outcome, 'aborted');
+            assert.equal(report.elapsedDuration, 95);
+            assert.equal(report.abortReason, undefined);
+            assert.equal(report.events[report.events.length - 1].eventType, 'abort');
+        });
+
+        it('(cooldown) aborts the session', () => {
+            const sm = createRunningSession();
+            sm.currentTime = 95;
+            sm.movementDetected();
+
+            assert.equal(sm.state, 'cooldown');
+
+            sm.abort();
+
+            assert.equal(sm.state, 'finished');
+            assert.equal(sm.outcome, 'aborted');
+        });
+
+        it('neutralizes recent violations and preserves older ones', () => {
+            const sm = createRunningSession();
+            const initialDuration = sm.initialDuration;
+
+            sm.currentTime = 95;
+            sm.movementDetected();
+            sm.cooldownFinished();
+
+            sm.currentTime = 110;
+            sm.movementDetected();
+            sm.cooldownFinished();
+
+            const preservedDuration = sm.totalDuration;
+
+            sm.currentTime = 115;
+            sm.movementDetected();
+
+            assert.equal(sm.violations, 3);
+            assert(sm.totalDuration > preservedDuration);
+
+            sm.currentTime = 120;
+            sm.abort();
+
+            assert.equal(sm.violations, 2);
+            assert.equal(sm.totalDuration, preservedDuration);
+            assert(sm.totalDuration > initialDuration);
+            assert.equal(sm.currentTime, 120);
+
+            const violations = sm.events.filter(event =>
+                event.eventType === 'scold' ||
+                event.eventType === 'penalize'
+            );
+
+            assert.deepEqual(
+                violations.map(event => event.time),
+                [95, 110]
+            );
+
+            const report = sm.report();
+
+            assert.equal(report.violations, 2);
+            assert.equal(report.totalDuration, preservedDuration);
+            assert.equal(report.elapsedDuration, 120);
+        });
+
+        it('neutralizes recent scold events', () => {
+            const sm = createRunningSession();
+            const initialDuration = sm.initialDuration;
+
+            sm.currentTime = 118;
+            sm.movementDetected();
+
+            assert.equal(sm.violations, 1);
+
+            sm.currentTime = 120;
+            sm.abort();
+
+            assert.equal(sm.violations, 0);
+            assert.equal(sm.totalDuration, initialDuration);
+            assert.equal(
+                sm.events.some(event => event.eventType === 'scold'),
+                false
+            );
+        });
+
+        it('stops the clock and cancels speech', () => {
+            const sm = createRunningSession();
+
+            const clockSpy = vi.spyOn(sm, 'stopClock');
+            const speechSpy = vi.spyOn(sm.speech, 'cancel');
+            const phraseSpy = vi.spyOn(sm.speech, 'speakRandomPhrase');
+
+            sm.abort();
+
+            assert.equal(clockSpy.mock.calls.length, 1);
+            assert.equal(speechSpy.mock.calls.length, 1);
+            assert.equal(phraseSpy.mock.calls.length, 0);
+        });
+
+        it('clears residual motion measurements', () => {
+            const sm = createRunningSession();
+
+            sm.handleMotionUpdate(0.5);
+
+            assert(sm.currentTickMotionSum > 0);
+            assert(sm.currentTickMotionCount > 0);
+
+            sm.abort();
+
+            assert.equal(sm.currentTickMotionSum, 0);
+            assert.equal(sm.currentTickMotionCount, 0);
+        });
+
+        it('stores an optional trimmed abort reason', () => {
+            const sm = createRunningSession();
+
+            sm.abort('  Physical discomfort  ');
+
+            assert.equal(
+                sm.report().abortReason,
+                'Physical discomfort'
+            );
+        });
+
+        it('omits empty abort reasons', () => {
+            const sm = createRunningSession();
+
+            sm.abort('   ');
+
+            assert.equal('abortReason' in sm.report(), false);
+        });
+
+        it('ignores repeated abort requests', () => {
+            const sm = createRunningSession();
+
+            sm.abort('First reason');
+
+            const eventCount = sm.events.length;
+            const totalDuration = sm.totalDuration;
+
+            sm.abort('Second reason');
+
+            assert.equal(sm.events.length, eventCount);
+            assert.equal(sm.totalDuration, totalDuration);
+            assert.equal(sm.abortReason, 'First reason');
+        });
+
+        it('ignores abort requests outside an active session', () => {
+            const states: State[] = [
+                'waiting',
+                'preparation',
+                'finished',
+            ];
+
+            states.forEach(state => {
+                const sm = new PunishmentStateMachine(state);
+
+                sm.abort();
+
+                assert.equal(sm.state, state);
+                assert.equal(sm.events.length, 0);
+                assert.equal(sm.outcome, null);
+            });
+        });
+
+        it('clears abort information when resetting the session', () => {
+            const sm = createRunningSession();
+
+            sm.abort('Physical discomfort');
+            sm.reset();
+
+            assert.equal(sm.state, 'waiting');
+            assert.equal(sm.outcome, null);
+            assert.equal(sm.abortReason, undefined);
+            assert.equal(sm.events.length, 0);
+            assert.equal(sm.violations, 0);
+            assert.equal(sm.totalDuration, sm.initialDuration);
         });
     });
 

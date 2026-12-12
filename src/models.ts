@@ -64,7 +64,7 @@ export interface Phrases {
 
 export type State = 'waiting' | 'preparation' | 'punishment' | 'cooldown' | 'finished';
 export const allStates: State[] = ['waiting', 'preparation', 'punishment', 'cooldown', 'finished'];
-export type EventType = 'getReady' | 'start' | 'scold' | 'encourage' | 'penalize' | 'end';
+export type EventType = 'getReady' | 'start' | 'scold' | 'encourage' | 'penalize' | 'end' | 'abort';
 
 export interface Event {
     eventType: EventType;
@@ -85,6 +85,8 @@ export interface PreparationDetails {
     };
 }
 
+export type SessionOutcome = 'completed' | 'aborted';
+
 export interface Report {
     reportVersion?: number;
     preparation?: PreparationDetails;
@@ -96,4 +98,7 @@ export interface Report {
     startedAt: string; // ISO-8601 timestamp
     events: Event[];
     violations: number; // equals the number of total scold and penalize events
+    outcome?: SessionOutcome;
+    elapsedDuration?: number;
+    abortReason?: string;
 }

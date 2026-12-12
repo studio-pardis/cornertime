@@ -4,6 +4,7 @@ import { randomElement } from './random';
 export interface Speech {
     speak(phrase: string, context: object): void;
     speakRandomPhrase(phrases: string[], context: object): void;
+    cancel(): void;
 }
 
 
@@ -19,6 +20,10 @@ export class BrowserSpeech implements Speech {
     speakRandomPhrase(phrases: string[], context: object) {
         const phrase = randomElement(phrases);
         this.speak(phrase, context);
+    }
+
+    cancel() {
+        speechSynthesis.cancel();
     }
 }
 
@@ -42,6 +47,10 @@ export class MockSpeech {
 
         const phrase = randomElement(phrases);
         this.speak(phrase, context);
+    }
+
+    cancel() {
+        // No active speech to cancel in the test environment.
     }
 }
 
