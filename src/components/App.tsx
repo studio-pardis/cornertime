@@ -102,8 +102,21 @@ class App extends React.Component<{}, AppState> {
 
             case 'punishment':
             case 'cooldown':
-                return <h1 className="display-1 my-5 text-center">{formatDuration(fsm.timeLeft)}</h1>;
+                return (
+                    <div className="text-center">
+                        <h1 className="display-1 my-5">
+                            {formatDuration(fsm.timeLeft)}
+                        </h1>
 
+                        <button
+                            type="button"
+                            className="btn btn-danger btn-lg"
+                            onClick={() => fsm.abort()}
+                        >
+                            STOP
+                        </button>
+                    </div>
+                );
             case 'finished':
                 return <ReportCard report={fsm.report()} showMessage={true} />;
 
